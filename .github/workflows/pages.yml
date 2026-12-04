@@ -1,0 +1,37 @@
+name: GitHub Pages Deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}story-rangliste/
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: games.json prüfen
+        run: node -e "const d=require('./story-rangliste/games.json'); if(!Array.isArray(d.games)) process.exit(1); console.log(d.games.length+' Titel')"
+
+      - uses: actions/configure-pages@v5
+
+      # Ganzes Repo veröffentlichen, damit bestehende Bilderordner erreichbar bleiben
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
